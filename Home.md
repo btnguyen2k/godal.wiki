@@ -23,7 +23,7 @@ Implementations:
 
 `IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
 
-See [IGenericBo page](IGenericBo.md) for detail specification.
+See [IGenericBo page](IGenericBo) for detail specification.
 
 ## Interface: Data access object
 
