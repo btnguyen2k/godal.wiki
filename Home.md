@@ -23,6 +23,8 @@ Implementations:
 
 `IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
 
+See [IGenericBo page](IGenericBo.md) for detail specification.
+
 ## Interface: Data access object
 
 A generic DAO interface is defined as `type IGenericDao interface`. This interface offers CRUD functions persist/load BO to/from storage.
