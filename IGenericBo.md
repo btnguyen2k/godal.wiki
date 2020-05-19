@@ -13,8 +13,8 @@ The interface assumes BO's data is stored in a hierarchy structure as in the fol
     },
     "options": {
         "work_hours": [9,10,11,12,13,14,15,16]
-    }
-	"config": "{\"active\":true, \"level\":1, \"alias\":\"myid\"}"
+    },
+    "config": "{\"active\":true, \"level\":1, \"alias\":\"myid\"}"
 }
 ```
 
