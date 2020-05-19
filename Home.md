@@ -6,9 +6,9 @@ or as an out-of-the-box generic DAL.
 ## Content
 
 Interfaces:
-- [Business object (BO)](#interface-business-object)
-- [Data access object (DAO)](#interface-data-access-object)
-- [Row mapper](#interface-row-mapper)
+- [Business object (BO)](IGenericBo)
+- [Data access object (DAO)](IGenericDao)
+- [Row mapper](IRowMapper)
 
 Implementations:
 - [Generic BO](#implementation-generic-bo)
@@ -23,7 +23,7 @@ Implementations:
 
 `IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
 
-See [IGenericBo page](IGenericBo) for detail specification.
+See [IGenericBo page](IGenericBo) for specification and use cases.
 
 ## Interface: Data access object
 
