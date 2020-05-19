@@ -4,12 +4,12 @@
 
 The interface assumes BO's data is stored in a hierarchy structure as in the following example:
 
-
 ```json
 {
     "profile": {
         "name": "Thanh Nguyen",
-        "dept_id": 103
+        "dept_id": 103,
+        "start_date": "Tuesday, 19 May 2020, 3:34:05 PM GMT"
     },
     "options": {
         "work_hours": [9,10,11,12,13,14,15,16]
@@ -22,9 +22,9 @@ A BO's attributes value stored at a leaf node is located via a "path": `options.
 
 `IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
 
-**Retrieve an attribute value:**
+## Retrieve an attribute value
 
-`GboGetAttr(string, reflect.Type) (interface{}, error)`: read and attribute located at "path" (specified by the first parameter) and return its value converted to specified type.
+`GboGetAttr(string, reflect.Type) (interface{}, error)`: read an attribute located at "path" (specified by the first parameter) and return its value converted to specified type.
 
 Example:
 
@@ -83,3 +83,22 @@ value, err := bo.GboGetAttrUnmarshalJson("config")
 fmt.Printf("Value: %t / Error: %v\n", value, err)
 // Value: map[%!t(string=active):true %!t(string=alias):%!t(string=myid) %!t(string=level):%!t(float64=1)] / Error: <nil>
 ```
+
+`GboGetTimeWithLayout(path, layout string) (time.Time, error)`: read an attribute located at "path" and return its value converted to `time.Time` using the specified "layout".
+
+Example:
+
+```go
+import "github.com/btnguyen2k/consu/reddo"
+
+layout := "Monday, 02 Jan 2006, 3:04:05 PM MST"
+value, err := bo.GboGetTimeWithLayout("profile.start_date", layout)
+fmt.Printf("Value: %v / Error: %v\n", value, err)
+// Value: 2020-05-19 15:34:05 +0000 GMT / Error: <nil>
+
+value, err := bo.GboGetTimeWithLayout("profile.name", layout)
+fmt.Printf("Value: %v / Error: %v\n", value, err)
+// Value: 0001-01-01 00:00:00 +0000 UTC / Error: parsing time "Thanh Nguyen" as "Monday, 02 Jan 2006, 3:04:05 PM MST": cannot parse "Thanh Nguyen" as "Monday"
+```
+
+## Retrieve an attribute value
