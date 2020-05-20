@@ -22,7 +22,7 @@ A BO's attributes value stored at a leaf node is located via a "path": `options.
 
 `IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
 
-## Retrieve an attribute value
+## Get an attribute value
 
 `GboGetAttr(string, reflect.Type) (interface{}, error)`: read an attribute located at "path" (specified by the first parameter) and return its value converted to specified type.
 
@@ -101,4 +101,27 @@ fmt.Printf("Value: %v / Error: %v\n", value, err)
 // Value: 0001-01-01 00:00:00 +0000 UTC / Error: parsing time "Thanh Nguyen" as "Monday, 02 Jan 2006, 3:04:05 PM MST": cannot parse "Thanh Nguyen" as "Monday"
 ```
 
-## Retrieve an attribute value
+## Set an attribute value
+
+`GboSetAttr(string, interface{}) error`: write a value (specified by the second parameter) to an attribute located at "path" (specified by the first parameter).
+
+Example:
+
+```go
+import "github.com/btnguyen2k/consu/reddo"
+
+bo.GboSetAttr("profile.dept_id", "123")
+// profile.dept_id's value is now "123" (type also changes from number to string)
+
+bo.GboSetAttr("options.ot_allowed", true)
+// new leaf node is created at options.ot_allowed
+
+bo.GboSetAttr("profile", nil)
+// if the supplied value is nil, the specified node is deleted
+
+bo.GboSetAttr("a.b[0].c", "a value")
+// the whole branch is created as {a:{b:[{c:"a value"}]}}
+
+bo.GboSetAttr("options.work_hours[]", "a value")
+// options.work_hours is appended with "a value", becomes [9, 10, 11, 12, 13, 14, 15, 16, "a value"]
+```
