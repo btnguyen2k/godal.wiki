@@ -24,7 +24,7 @@ A BO's attributes value stored at a leaf node is located via a "path": `options.
 
 - [Get an attribute value](#get-an-attribute-value)
 - [Set an attribute value](#set-an-attribute-value)
-- [Export/Import BO's data as JSON](#export-import-bo-s-data-as-json)
+- [Export/Import BO's data as JSON](#exportimport-bos-data-as-json)
 
 ## Get an attribute value
 
@@ -81,8 +81,6 @@ fmt.Printf("Value: %t\n", value, err)
 `GboGetAttrUnmarshalJson(string) (interface{}, error)`: similar to `GboGetAttr`, treating the BO's attribute value as JSON-encoded
 
 ```go
-import "github.com/btnguyen2k/consu/reddo"
-
 value, err := bo.GboGetAttrUnmarshalJson("config")
 fmt.Printf("Value: %t / Error: %v\n", value, err)
 // Value: map[%!t(string=active):true %!t(string=alias):%!t(string=myid) %!t(string=level):%!t(float64=1)] / Error: <nil>
@@ -93,8 +91,6 @@ fmt.Printf("Value: %t / Error: %v\n", value, err)
 Example:
 
 ```go
-import "github.com/btnguyen2k/consu/reddo"
-
 layout := "Monday, 02 Jan 2006, 3:04:05 PM MST"
 value, err := bo.GboGetTimeWithLayout("profile.start_date", layout)
 fmt.Printf("Value: %v / Error: %v\n", value, err)
@@ -112,8 +108,6 @@ fmt.Printf("Value: %v / Error: %v\n", value, err)
 Example:
 
 ```go
-import "github.com/btnguyen2k/consu/reddo"
-
 bo.GboSetAttr("profile.dept_id", "123")
 // profile.dept_id's value is now "123" (type also changes from number to string)
 
@@ -132,7 +126,7 @@ bo.GboSetAttr("options.work_hours[]", "a value")
 
 ## Export/Import BO's data as JSON
 
-`GboToJson() ([]byte, error)`: serialize BO's data to JSON
+`GboToJson() ([]byte, error)`: serialize BO's data to JSON string.
 
 Example:
 
@@ -150,4 +144,34 @@ Example:
 js := bo.GboToJsonUnsafe()
 fmt.Printf("Value: %s\n", js)
 // Value: {"options":{"work_hours":[9,10,11,12,13,14,15,16]}...}
+```
+
+`GboFromJson(js []byte) error`: import BO's data from a JSON string.
+
+Example:
+
+```go
+js := []byte(`{"name":"a name","num":1,"active":true}`)
+bo.GboFromJson(js)
+// BO's data is now {"active":true,"name":"a name","num":1}
+```
+
+`GboTransferViaJson(interface{}) error`: copy BO's data to the supplied parameter using JSON transformation. The parameter must be passed as pointer.
+
+Example:
+
+```go
+var dest interface{} // or map[string]interface{}
+bo.GboTransferViaJson(&dest)
+fmt.Printf("Value: %v\n", dest)
+// Value: map[config:{"active":true, "level":1, ...
+020, 3:34:05 PM GMT]]
+```
+
+`GboImportViaJson(interface{}) error`: import BO's data from the supplied parameter using JSON transformation.
+
+Example:
+
+```go
+
 ```
