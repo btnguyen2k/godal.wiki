@@ -22,6 +22,10 @@ A BO's attributes value stored at a leaf node is located via a "path": `options.
 
 `IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
 
+- [Get an attribute value](#get-an-attribute-value)
+- [Set an attribute value](#set-an-attribute-value)
+- [Export/Import BO's data as JSON](#export-import-bo-s-data-as-json)
+
 ## Get an attribute value
 
 `GboGetAttr(string, reflect.Type) (interface{}, error)`: read an attribute located at "path" (specified by the first parameter) and return its value converted to specified type.
@@ -124,4 +128,26 @@ bo.GboSetAttr("a.b[0].c", "a value")
 
 bo.GboSetAttr("options.work_hours[]", "a value")
 // options.work_hours is appended with "a value", becomes [9, 10, 11, 12, 13, 14, 15, 16, "a value"]
+```
+
+## Export/Import BO's data as JSON
+
+`GboToJson() ([]byte, error)`: serialize BO's data to JSON
+
+Example:
+
+```go
+js, err := bo.GboToJson()
+fmt.Printf("Value: %s / Error: %v\n", js, err)
+// Value: {"options":{"work_hours":[9,10,11,12,13,14,15,16]}...} / Error: <nil>
+```
+
+`GboToJsonUnsafe() []byte`: same as `GboToJson` but ignoring error
+
+Example:
+
+```go
+js := bo.GboToJsonUnsafe()
+fmt.Printf("Value: %s\n", js)
+// Value: {"options":{"work_hours":[9,10,11,12,13,14,15,16]}...}
 ```
