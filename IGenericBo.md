@@ -165,7 +165,14 @@ var dest interface{} // or map[string]interface{}
 bo.GboTransferViaJson(&dest)
 fmt.Printf("Value: %v\n", dest)
 // Value: map[config:{"active":true, "level":1, ...
-020, 3:34:05 PM GMT]]
+
+type MyStruct struct {
+    Opts map[string]interface{} `json:"options"`
+}
+var mystr MyStruct
+bo.GboTransferViaJson(&mystr)
+fmt.Printf("Value: %#v\n", dest)
+// Value: main.MyStruct{Opts:map[string]interface {}{"work_hours":[]interface {}{9, 10, 11, 12, 13, 14, 15, 16}}}
 ```
 
 `GboImportViaJson(interface{}) error`: import BO's data from the supplied parameter using JSON transformation.
@@ -173,5 +180,34 @@ fmt.Printf("Value: %v\n", dest)
 Example:
 
 ```go
+src := map[string]interface{}{
+    "name": map[string]interface{}{
+        "first": "Thanh",
+        "last":  "Nguyen",
+    },
+    "active": true,
+}
+bo.GboImportViaJson(src)
+fmt.Printf("Value: %s\n", bo.GboToJsonUnsafe())
+// Value: {"active":true,"name":{"first":"Thanh","last":"Nguyen"}}
 
+type MyStruct struct {
+    Profile map[string]interface{}
+    Options map[string]interface{} `json:"-"`
+}
+mystr := MyStruct{
+    Profile: map[string]interface{}{
+        "name": map[string]interface{}{
+            "first": "Thanh",
+            "last":  "Nguyen",
+        },
+        "active": true,
+    },
+    Options: map[string]interface{}{
+        "work_hours": []int{9, 10, 11, 12, 13, 14, 15, 16},
+    },
+}
+bo.GboImportViaJson(mystr)
+fmt.Printf("Value: %s\n", bo.GboToJsonUnsafe())
+// Value: {"Profile":{"active":true,"name":{"first":"Thanh","last":"Nguyen"}}}
 ```
