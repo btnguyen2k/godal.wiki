@@ -1,5 +1,3 @@
-# Introduction
-
 `godal` is a Go library that can be used as a framework to implement application's data access layer (DAL)
 or as an out-of-the-box generic DAL.
 

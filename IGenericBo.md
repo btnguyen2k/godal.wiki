@@ -1,5 +1,3 @@
-# IGenericBo
-
 `godal` defines an interface of a generic BO as `type IGenericBo interface` that will be used throughout `godal`.
 
 The interface assumes BO's data is stored in a hierarchy structure as in the following example:
