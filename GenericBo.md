@@ -1,15 +1,120 @@
 Instead of implementing [`IGenericBo`](IGenericBo), application is encouraged to use an out-of-the-box implementation: `GenericBo` struct.
 
 - [Create a new `GenericBo` instance](#create-a-new-genericbo-instance)
-- [Get an attribute value](#get-an-attribute-value)
-- [Set an attribute value](#set-an-attribute-value)
+- [Set BO's data](#set-bos-data)
+- [Get BO's data](#get-bos-data)
 - [Export/Import BO's data as JSON](#exportimport-bos-data-as-json)
 
 ## Create a new `GenericBo` instance
 
-## Get an attribute value
+Use `func NewGenericBo() IGenericBo` to construct new generic BO.
 
-`GboGetAttr(string, reflect.Type) (interface{}, error)`: read an attribute located at "path" (specified by the first parameter) and return its value converted to specified type.
+Example:
+
+```go
+bo := godal.NewGenericBo()
+```
+
+## Set BO's data
+
+`IGenericBo.GboFromJson(js []byte) error`: import BO's data from a JSON string.
+
+Example:
+
+```go
+js := []byte(`{"name":"a name","num":1,"active":true}`)
+bo.GboFromJson(js)
+// BO's data is now a map, representing as JSON {"active":true,"name":"a name","num":1}
+```
+
+`IGenericBo.GboImportViaJson(interface{}) error`: import BO's data from an external source using JSON transformation.
+
+Example:
+
+```go
+src := map[string]interface{}{
+    "name": map[string]interface{}{
+        "first": "Thanh",
+        "last":  "Nguyen",
+    },
+    "active": true,
+}
+bo.GboImportViaJson(src)
+// BO's data is now a map, representing as JSON {"active":true,"name":{"first":"Thanh","last":"Nguyen"}}
+
+type MyStruct struct {
+    Profile map[string]interface{}
+    Options map[string]interface{} `json:"-"`
+}
+mystr := MyStruct{
+    Profile: map[string]interface{}{
+        "name": map[string]interface{}{
+            "first": "Thanh",
+            "last":  "Nguyen",
+        },
+        "active": true,
+    },
+    Options: map[string]interface{}{
+        "work_hours": []int{9, 10, 11, 12, 13, 14, 15, 16},
+    },
+}
+bo.GboImportViaJson(mystr)
+// BO's data is now a map, representing as JSON {"Profile":{"active":true,"name":{"first":"Thanh","last":"Nguyen"}}}
+```
+
+`IGenericBo.GboSetAttr(string, interface{}) error`: write a value (specified by the second parameter) to an attribute located at "path" (specified by the first parameter).
+
+Example:
+
+```go
+js := []byte(`{
+    "profile": {
+        "name": "Thanh Nguyen",
+        "dept_id": 103,
+        "start_date": "Tuesday, 19 May 2020, 3:34:05 PM GMT"
+    },
+    "options": {
+        "work_hours": [9,10,11,12,13,14,15,16]
+    },
+    "config": "{\"active\":true, \"level\":1, \"alias\":\"myid\"}"
+}`)
+bo.GboImportViaJson(js)
+
+bo.GboSetAttr("profile.dept_id", "123")
+// profile.dept_id's value is now "123" (type also changes from number to string)
+
+bo.GboSetAttr("options.ot_allowed", true)
+// new leaf node is created at options.ot_allowed
+
+bo.GboSetAttr("profile", nil)
+// if the supplied value is nil, the specified node is deleted
+
+bo.GboSetAttr("a.b[0].c", "a value")
+// the whole branch is created as {a:{b:[{c:"a value"}]}}
+
+bo.GboSetAttr("options.work_hours[]", "a value")
+// options.work_hours is appended with "a value", becomes [9, 10, 11, 12, 13, 14, 15, 16, "a value"]
+```
+
+## Get BO's data
+
+Assuming BO's data is represented as the following JSON:
+
+```json
+{
+    "profile": {
+        "name": "Thanh Nguyen",
+        "dept_id": 103,
+        "start_date": "Tuesday, 19 May 2020, 3:34:05 PM GMT"
+    },
+    "options": {
+        "work_hours": [9,10,11,12,13,14,15,16]
+    },
+    "config": "{\"active\":true, \"level\":1, \"alias\":\"myid\"}"
+}
+```
+
+`IGenericBo.GboGetAttr(string, reflect.Type) (interface{}, error)`: read an attribute located at "path" (specified by the first parameter) and return its value converted to specified type.
 
 Example:
 
@@ -34,7 +139,7 @@ fmt.Printf("Value: %t / Error: %v\n", value, err)
 // Value: map[%!t(string=dept_id):%!t(float64=103) %!t(string=name):%!t(string=Thanh Nguyen)] / Error: <nil>
 ```
 
-`GboGetAttrUnsafe(string, reflect.Type) interface{}`: same as `GboGetAttr` but ignoring error.
+`IGenericBo.GboGetAttrUnsafe(string, reflect.Type) interface{}`: same as `GboGetAttr` but ignoring error.
 
 Example:
 
@@ -59,7 +164,7 @@ fmt.Printf("Value: %t\n", value, err)
 // Value: map[%!t(string=dept_id):%!t(float64=103) %!t(string=name):%!t(string=Thanh Nguyen)]
 ```
 
-`GboGetAttrUnmarshalJson(string) (interface{}, error)`: similar to `GboGetAttr`, treating the BO's attribute value as JSON-encoded
+`IGenericBo.GboGetAttrUnmarshalJson(string) (interface{}, error)`: similar to `GboGetAttr`, treating the BO's attribute value as JSON-encoded
 
 ```go
 value, err := bo.GboGetAttrUnmarshalJson("config")
@@ -67,7 +172,7 @@ fmt.Printf("Value: %t / Error: %v\n", value, err)
 // Value: map[%!t(string=active):true %!t(string=alias):%!t(string=myid) %!t(string=level):%!t(float64=1)] / Error: <nil>
 ```
 
-`GboGetTimeWithLayout(path, layout string) (time.Time, error)`: read an attribute located at "path" and return its value converted to `time.Time` using the specified "layout".
+`IGenericBo.GboGetTimeWithLayout(path, layout string) (time.Time, error)`: read an attribute located at "path" and return its value converted to `time.Time` using the specified "layout".
 
 Example:
 
@@ -81,31 +186,6 @@ value, err := bo.GboGetTimeWithLayout("profile.name", layout)
 fmt.Printf("Value: %v / Error: %v\n", value, err)
 // Value: 0001-01-01 00:00:00 +0000 UTC / Error: parsing time "Thanh Nguyen" as "Monday, 02 Jan 2006, 3:04:05 PM MST": cannot parse "Thanh Nguyen" as "Monday"
 ```
-
-## Set an attribute value
-
-`GboSetAttr(string, interface{}) error`: write a value (specified by the second parameter) to an attribute located at "path" (specified by the first parameter).
-
-Example:
-
-```go
-bo.GboSetAttr("profile.dept_id", "123")
-// profile.dept_id's value is now "123" (type also changes from number to string)
-
-bo.GboSetAttr("options.ot_allowed", true)
-// new leaf node is created at options.ot_allowed
-
-bo.GboSetAttr("profile", nil)
-// if the supplied value is nil, the specified node is deleted
-
-bo.GboSetAttr("a.b[0].c", "a value")
-// the whole branch is created as {a:{b:[{c:"a value"}]}}
-
-bo.GboSetAttr("options.work_hours[]", "a value")
-// options.work_hours is appended with "a value", becomes [9, 10, 11, 12, 13, 14, 15, 16, "a value"]
-```
-
-## Export/Import BO's data as JSON
 
 `GboToJson() ([]byte, error)`: serialize BO's data to JSON string.
 
@@ -127,16 +207,6 @@ fmt.Printf("Value: %s\n", js)
 // Value: {"options":{"work_hours":[9,10,11,12,13,14,15,16]}...}
 ```
 
-`GboFromJson(js []byte) error`: import BO's data from a JSON string.
-
-Example:
-
-```go
-js := []byte(`{"name":"a name","num":1,"active":true}`)
-bo.GboFromJson(js)
-// BO's data is now {"active":true,"name":"a name","num":1}
-```
-
 `GboTransferViaJson(interface{}) error`: copy BO's data to the supplied parameter using JSON transformation. The parameter must be passed as pointer.
 
 Example:
@@ -154,41 +224,4 @@ var mystr MyStruct
 bo.GboTransferViaJson(&mystr)
 fmt.Printf("Value: %#v\n", dest)
 // Value: main.MyStruct{Opts:map[string]interface {}{"work_hours":[]interface {}{9, 10, 11, 12, 13, 14, 15, 16}}}
-```
-
-`GboImportViaJson(interface{}) error`: import BO's data from the supplied parameter using JSON transformation.
-
-Example:
-
-```go
-src := map[string]interface{}{
-    "name": map[string]interface{}{
-        "first": "Thanh",
-        "last":  "Nguyen",
-    },
-    "active": true,
-}
-bo.GboImportViaJson(src)
-fmt.Printf("Value: %s\n", bo.GboToJsonUnsafe())
-// Value: {"active":true,"name":{"first":"Thanh","last":"Nguyen"}}
-
-type MyStruct struct {
-    Profile map[string]interface{}
-    Options map[string]interface{} `json:"-"`
-}
-mystr := MyStruct{
-    Profile: map[string]interface{}{
-        "name": map[string]interface{}{
-            "first": "Thanh",
-            "last":  "Nguyen",
-        },
-        "active": true,
-    },
-    Options: map[string]interface{}{
-        "work_hours": []int{9, 10, 11, 12, 13, 14, 15, 16},
-    },
-}
-bo.GboImportViaJson(mystr)
-fmt.Printf("Value: %s\n", bo.GboToJsonUnsafe())
-// Value: {"Profile":{"active":true,"name":{"first":"Thanh","last":"Nguyen"}}}
 ```
