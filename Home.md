@@ -9,7 +9,7 @@ Interfaces:
 - [Row mapper](IRowMapper)
 
 Implementations:
-- [Generic BO](#implementation-generic-bo)
+- [Generic BO](GenericBo)
 - Row mappers:
   - //TODO
 - Generic DAOs
