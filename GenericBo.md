@@ -3,7 +3,6 @@ Instead of implementing [`IGenericBo`](IGenericBo), application is encouraged to
 - [Create a new `GenericBo` instance](#create-a-new-genericbo-instance)
 - [Set BO's data](#set-bos-data)
 - [Get BO's data](#get-bos-data)
-- [Export/Import BO's data as JSON](#exportimport-bos-data-as-json)
 
 ## Create a new `GenericBo` instance
 
@@ -17,7 +16,7 @@ bo := godal.NewGenericBo()
 
 ## Set BO's data
 
-`IGenericBo.GboFromJson(js []byte) error`: import BO's data from a JSON string.
+`IGenericBo.GboFromJson([]byte) error`: import BO's data from a JSON string.
 
 Example:
 
