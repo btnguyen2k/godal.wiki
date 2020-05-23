@@ -1,12 +1,12 @@
 Instead of implementing [`IGenericBo`](IGenericBo), application is encouraged to use an out-of-the-box implementation: `GenericBo` struct.
 
-- [Create a new `GenericBo` instance](#create-a-new-genericbo-instance)
+- [Create a new BO instance](#create-a-new-bo-instance)
 - [Set BO's data](#set-bos-data)
 - [Get BO's data](#get-bos-data)
 
-## Create a new `GenericBo` instance
+## Create a new BO instance
 
-Use `func NewGenericBo() IGenericBo` to construct new generic BO.
+Use `func NewGenericBo() IGenericBo` to construct new generic BO instance.
 
 Example:
 
