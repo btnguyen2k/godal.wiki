@@ -1,5 +1,7 @@
 A generic DAO interface is defined as `type IGenericDao interface`. This interface offers CRUD functions persist/load BO to/from storage.
 
+## Interface functions
+
 **Create/Update**
 
 - `IGenericDao.GdaoCreate(string, IGenericBo) (int, error)`: persist one BO to database store (specified by the 1st parameter) and return the number of saved items.
@@ -34,3 +36,17 @@ A generic DAO interface is defined as `type IGenericDao interface`. This interfa
 - `IGenericDao.GdaoCreateFilter(string, IGenericBo) interface{}`: create a filter object to match exactly one specific BO.
     - The filter object created by this function an be used as parameter for function `GdaoFetchOne`. 
     - The 1st parameter is the database store id.
+
+## Implementations
+
+`godal` offers several implementations that can be used as starting point to implement data access layer.
+
+- [AbstractGenericDao](AbstractGenericDao): abstract implementation of [IGenericDao](IGenericDao).
+- [GenericDaoDynamodb](GenericDaoDynamodb): [AWS DynamoDB](https://aws.amazon.com/dynamodb/) implementation of [IGenericDao](IGenericDao).
+- [GenericDaoMongo](GenericDaoMongo): [MongoDB](https://www.mongodb.com/) implementation of [IGenericDao](IGenericDao).
+- [GenericDaoSql](GenericDaoSql): [database/sql](https://golang.org/pkg/database/sql/) implementation of [IGenericDao](IGenericDao).
+
+## Related interfaces & implementations
+
+- [IRowMapper](IRowMapper)
+- [AbstractGenericDao](AbstractGenericDao)
