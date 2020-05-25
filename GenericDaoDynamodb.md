@@ -138,9 +138,13 @@ bo.GboSetAttr("new_field", "a value")  // field "new_field" is added
 bo.GboSetAttr(fieldUserActived, false) // existing field "actived" is updated
 _, err := myDao.GdaoUpdate(tableUser, bo)
 fmt.Printf("Updated user [%s]: %e\n", bo.GboToJsonUnsafe(), err)
+
+// Delete
+_, err := myDao.GdaoDelete(tableUser, bo)
+fmt.Printf("Deleted user [%s]: %e\n", bo.GboToJsonUnsafe(), err)
 ```
 
-## Define BO structs
+## (Use custom BOs) Define BO structs
 
 Example:
 
