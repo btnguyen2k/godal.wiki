@@ -65,7 +65,9 @@ rowMapper := &dynamodb.GenericRowMapperDynamodb{
 }
 ```
 
-## (Use `IGenericBo`, no custom BO) Define DAO struct extneding `GenericDaoDynamodb`, implement function `GdaoCreateFilter`
+## Define DAO struct
+
+(Use `IGenericBo`, no custom BO) The DAO struct extends `GenericDaoDynamodb` and implements function `GdaoCreateFilter`.
 
 Example:
 
