@@ -14,6 +14,8 @@ Example:
 bo := godal.NewGenericBo()
 ```
 
+[Back to top](#top)
+
 ## Set BO's data
 
 `IGenericBo.GboFromJson([]byte) error`: import BO's data from a JSON string.
@@ -94,6 +96,8 @@ bo.GboSetAttr("a.b[0].c", "a value")
 bo.GboSetAttr("options.work_hours[]", "a value")
 // options.work_hours is appended with "a value", becomes [9, 10, 11, 12, 13, 14, 15, 16, "a value"]
 ```
+
+[Back to top](#top)
 
 ## Get BO's data
 
@@ -224,3 +228,9 @@ bo.GboTransferViaJson(&mystr)
 fmt.Printf("Value: %#v\n", dest)
 // Value: main.MyStruct{Opts:map[string]interface {}{"work_hours":[]interface {}{9, 10, 11, 12, 13, 14, 15, 16}}}
 ```
+
+[Back to top](#top)
+
+## Related interfaces & implementations
+
+- [IGenericBo](IGenericBo)

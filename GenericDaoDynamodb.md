@@ -125,7 +125,7 @@ func (dao *MyGenericDaoDynamodb) GdaoCreateFilter(tableName string, bo godal.IGe
 }
 
 // convenient function to create MyGenericDaoDynamodb instance
-func createMyGenericDaoDynamodb(adc *prom.AwsDynamodbConnect, rowMapper godal.IRowMapper) *MyGenericDaoDynamodb {
+func createMyGenericDaoDynamodb(adc *prom.AwsDynamodbConnect, rowMapper godal.IRowMapper) *IGenericDao {
     dao := &MyGenericDaoDynamodb{}
     dao.GenericDaoDynamodb = dynamodb.NewGenericDaoDynamodb(adc, godal.NewAbstractGenericDao(dao))
     dao.SetRowMapper(rowMapper)
@@ -142,7 +142,7 @@ bo.GboSetAttr(fieldUserUsername, "btnguyen2k")
 bo.GboSetAttr(fieldUserName, "Nguyễn Bá Thành")
 bo.GboSetAttr(fieldUserVersion, time.Now().Unix())
 bo.GboSetAttr(fieldUserActived, true)
-numRows, err := myDao.GdaoCreate(tableUser, bo)
+_, err := myDao.GdaoCreate(tableUser, bo)
 fmt.Printf("Creating user [%s]...: %e\n", bo.GboToJsonUnsafe(), err)
 
 // Read
@@ -360,3 +360,8 @@ fmt.Printf("Deleted user [%v]: %e\n", bo, err)
 ```
 
 [Back to top](#top)
+
+## Related interfaces & implementations
+
+- [IGenericDao](IGenericDao)
+- [IRowMapper](IRowMapper)
