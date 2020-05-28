@@ -21,3 +21,9 @@ A BO's attributes value stored at a leaf node is located via a "path": `options.
 `IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
 
 Application is encouraged to use out-of-the-box [implementation](GenericBo) of `IGenericBo`.
+
+## Related interfaces & implementations
+
+- [IGenericDao](IGenericDao)
+- [IRowMapper](IRowMapper)
+- [GenericBo](GenericBo)
