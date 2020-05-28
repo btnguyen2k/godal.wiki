@@ -1,15 +1,21 @@
 Use the following guideline to implement data access layer for [AWS DynamoDB](https://aws.amazon.com/dynamodb/).
 
+**No custom BO, use [`IGenericBo`](IGenericBo) as generic interface**
+
+- [Construct a `prom.AwsDynamodbConnect` instance](#construct-a-promawsdynamodbconnect-instance)
+- [Construct `IRowMapper` instance(s)](#construct-irowmapper-instances)
+- Define a DAO struct extending `GenericDaoDynamodb`, implement `IGenericDao.GdaoCreateFilter(tableName string, bo godal.IGenericBo) interface{}`
+
+**Custom BO**
+
 - Construct a `prom.AwsDynamodbConnect`
 - Construct [`IRowMapper`](IRowMapper) instance(s) to transform database row to `IGenericBo`
-- Use `IGenericBo`, no custom BO:
-    - Define a DAO struct extending `GenericDaoDynamodb`, implement `IGenericDao.GdaoCreateFilter(tableName string, bo godal.IGenericBo) interface{}`
-- Use custom BOs:
-    - Define BO structs
+- Define BO structs
+- Define a DAO struct extending `GenericDaoDynamodb`, implement `IGenericDao.GdaoCreateFilter(tableName string, bo godal.IGenericBo) interface{}`
 
 ## Construct a `prom.AwsDynamodbConnect` instance
 
-A `prom.AwsDynamodbConnect` is needed to provide uderlying access to [AWS DynamoDB](https://aws.amazon.com/dynamodb/) APIs.
+A `prom.AwsDynamodbConnect` instance is needed to provide uderlying access to [AWS DynamoDB](https://aws.amazon.com/dynamodb/) APIs.
 
 Example:
 
@@ -40,6 +46,8 @@ adc := createAwsDynamodbConnect("ap-southeast-1")
 
 The `prom.AwsDynamodbConnect` instance can be shared by multiple DAOs.
 
+[Back to top](#top)
+
 ## Construct `IRowMapper` instance(s)
 
 `IRowMapper` is used by DAO to transform a database row to `IGenericBo` and vice versa.
@@ -64,6 +72,8 @@ rowMapper := &dynamodb.GenericRowMapperDynamodb{
     },
 }
 ```
+
+[Back to top](#top)
 
 ## Define DAO struct
 
@@ -157,5 +167,5 @@ type UserBo struct {
     Actived  bool   `json:"actived"`
 }
 
-/// other BO structs
+// other BO structs
 ```
