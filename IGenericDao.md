@@ -48,5 +48,6 @@ A generic DAO interface is defined as `type IGenericDao interface`. This interfa
 
 ## Related interfaces & implementations
 
+- [IGenericBo](IGenericBo)
 - [IRowMapper](IRowMapper)
 - [AbstractGenericDao](AbstractGenericDao)
