@@ -163,7 +163,7 @@ but value of field "version" is intact
 _, err := myDao.GdaoUpdate(tableUser, bo)
 fmt.Printf("Updated user [%s]: %e\n", bo.GboToJsonUnsafe(), err)
 /*
-update will create new field "new_field",
+save will create new field "new_field",
 and update value of existing field "actived",
 and also remove field "version"
 */

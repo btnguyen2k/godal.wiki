@@ -42,7 +42,7 @@ func createMongoConnect(url, db string) *prom.MongoConnect {
 mgc := createMongoConnect("mongodb://test:test@localhost:27017/test","test")
 ```
 
-The `prom.NewMongoConnect` instance can be shared by multiple DAOs.
+The `prom.MongoConnect` instance can be shared by multiple DAOs.
 
 [Back to top](#top)
 
@@ -147,7 +147,7 @@ and also remove field "version"
 _, err := myDao.GdaoUpdate(collectionUser, bo)
 fmt.Printf("Updated user [%s]: %e\n", bo.GboToJsonUnsafe(), err)
 /*
-update will create new field "new_field",
+save will create new field "new_field",
 and update value of existing field "actived",
 and also remove field "version"
 */
