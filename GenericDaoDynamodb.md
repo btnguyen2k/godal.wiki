@@ -8,7 +8,7 @@ _In this scenario application does not create any custom BO. Insteads, it uses [
 - [Construct `IRowMapper` instance(s)](#construct-irowmapper-instances)
 - [Define DAO struct](#define-dao-struct-no-custom-bo)
 
-**Custom BO**
+**Scenario: Custom BO**
 
 _In this scenario application uses its own custom BOs intead of using [`IGenericBo`](IGenericBo):_
 

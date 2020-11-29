@@ -12,11 +12,15 @@ The interface assumes BO's data is stored in a hierarchy structure as in the fol
     "options": {
         "work_hours": [9,10,11,12,13,14,15,16]
     },
-    "config": "{\"active\":true, \"level\":1, \"alias\":\"myid\"}"
+    "config": {
+        "active": true, 
+        "level": 1,
+        "alias": "myid"
+    }
 }
 ```
 
-A BO's attributes value stored at a leaf node is located via a "path": `options.work_hours[0]`.
+A BO's attributes value stored at a leaf node is located via a "path", e.g. leaf `options.work_hours[0]` has value `9`
 
 `IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
 

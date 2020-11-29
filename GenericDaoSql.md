@@ -8,7 +8,7 @@ _In this scenario application does not create any custom BO. Insteads, it uses [
 - [Construct `IRowMapper` instance(s)](#construct-irowmapper-instances)
 - [Define DAO struct](#define-dao-struct-no-custom-bo)
 
-**Custom BO**
+**Scenario: Custom BO**
 
 _In this scenario application uses its own custom BOs intead of using [`IGenericBo`](IGenericBo):_
 
@@ -19,7 +19,7 @@ _In this scenario application uses its own custom BOs intead of using [`IGeneric
 
 ## Construct a `prom.SqlConnect` instance
 
-A `prom.SqlConnect` instance is needed to provide uderlying access to database server. Out of the box, `prom.SqlConnect` supports MySQL, MSSQL, PostgreSQL and Oracle databases (see https://github.com/btnguyen2k/prom/blob/master/sql.md).
+A `prom.SqlConnect` instance is needed to provide uderlying access to database server. Out of the box, `prom.SqlConnect` supports SQLite3, MySQL, MSSQL, PostgreSQL and Oracle databases (see https://github.com/btnguyen2k/prom/blob/master/sql.md).
 
 Example:
 
@@ -27,7 +27,7 @@ Example:
 import (
     "github.com/btnguyen2k/prom"
 
-    _ "github.com/lib/pq"
+    _ "github.com/jackc/pgx/v4/stdlib"
 )
 
 // convenient function to create prom.SqlConnect instance (for PostgreSQL)
@@ -35,7 +35,7 @@ import (
 func createPgsqlConnect(url, timezone string) *prom.SqlConnect {
     timeoutMs := 10000
     var poolOptions *prom.SqlPoolOptions = nil
-    driver := "postgres"
+    driver := "pgx"
     sqlConnect, err := prom.NewSqlConnect(driver, url, timeoutMs, poolOptions)
     if err != nil {
         panic(err)
