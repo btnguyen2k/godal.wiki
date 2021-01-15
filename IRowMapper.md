@@ -17,6 +17,7 @@ type IRowMapper interface {
 
 - [IGenericBo](IGenericBo)
 - [IGenericDao](IGenericDao)
+- [GenericRowMapperCosmosdb](GenericDaoCosmosdb#construct-irowmapper-instances)
 - [GenericRowMapperDynamodb](GenericDaoDynamodb#construct-irowmapper-instances)
 - [GenericRowMapperMongo](GenericDaoMongo#construct-irowmapper-instances)
 - [GenericRowMapperSql](GenericDaoSql#construct-irowmapper-instances)

@@ -1,4 +1,4 @@
-`godal` defines an interface of a generic BO as `type IGenericBo interface` that will be used throughout `godal`.
+`godal` defines an interface of a generic BO as `type IGenericBo interface` that is used throughout `godal`.
 
 The interface assumes BO's data is stored in a hierarchy structure as in the following example:
 
@@ -20,11 +20,11 @@ The interface assumes BO's data is stored in a hierarchy structure as in the fol
 }
 ```
 
-A BO's attributes value stored at a leaf node is located via a "path", e.g. leaf `options.work_hours[0]` has value `9`
+A BO's attributes value stored at a leaf node is located via a "path", e.g. leaf `options.work_hours[0]` has value `9`.
 
-`IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO's data to/from JSON.
+`IGenericBo` interface offers functions to get/set BO's attribute values in hierarchy manner as well as functions to export/import BO to/from JSON.
 
-Application is encouraged to use out-of-the-box [implementation](GenericBo) of `IGenericBo`.
+Applications are encouraged to use the ready-to-use [implementation](GenericBo) of `IGenericBo`.
 
 ## Related interfaces & implementations
 

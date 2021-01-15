@@ -2,7 +2,7 @@ Use the following guideline to implement data access layer for [MongoDB](https:/
 
 **Scenario: No custom BO**
 
-_In this scenario application does not create any custom BO. Insteads, it uses [`IGenericBo`](IGenericBo) as generic BO:_
+_In this scenario application does not create any custom BO. Instead, it uses [`IGenericBo`](IGenericBo) as generic BO:_
 
 - [Construct a `prom.MongoConnect` instance](#construct-a-prommongoconnect-instance)
 - [Construct `IRowMapper` instance(s)](#construct-irowmapper-instances)
@@ -50,7 +50,7 @@ The `prom.MongoConnect` instance can be shared by multiple DAOs.
 
 `IRowMapper` is used by DAO to transform a database row to `IGenericBo` and vice versa.
 
->- `godal` provides an out-of-the-box `GenericRowMapperMongo` implementation that can be used.
+>- `godal` provides a ready-to-use `GenericRowMapperMongo` implementation that can be used.
 
 Example:
 
@@ -67,7 +67,7 @@ rowMapper := &mongo.GenericRowMapperMongo{}
 
 ## Define DAO struct (no custom BO)
 
->- In this scenario application does not create any custom BO. Insteads, it uses [`IGenericBo`](IGenericBo) as generic BO.
+>- In this scenario application does not create any custom BO. Instead, it uses [`IGenericBo`](IGenericBo) as generic BO.
 >- The DAO struct extends `GenericDaoMongo` and implements function `GdaoCreateFilter`.
 
 Example:

@@ -1,4 +1,4 @@
-A generic DAO interface is defined as `type IGenericDao interface`. This interface offers CRUD functions to persist/load BO to/from storage.
+`godal` defines an interface of a generic DAO as `type IGenericDao interface`. This interface offers CRUD functions to persist/load BO to/from storage.
 
 ## Interface functions
 
@@ -16,10 +16,10 @@ A generic DAO interface is defined as `type IGenericDao interface`. This interfa
 **Read**
 
 - `IGenericDao.GdaoFetchOne(string, interface{}) (IGenericBo, error)`: fetch one BO from database store (specified by the 1st parameter).
-    - The 2nd parameter is a filter object used to match the result BO, it should match exactly one BO.
+    - The 2nd parameter is a filter object used to match the result BO, it should match _exactly one_ BO.
     - If there are more than one BO matching the filter, only the first one is returned.
 - `IGenericDao.GdaoFetchMany(string, interface{}, interface{}, startOffset, numItems int) ([]IGenericBo, error)`: fetch many BOs from database store (specified by the 1st parameter) and return them as a list.
-    - The 2nd parameter is a filter object used to match the result BOs.
+    - The 2nd parameter is a filter object used to match the BOs.
     - The 3rd parameter is a sorting object used to specify order of the result BOs.
     - `startOffset` (`0`-based) and `numItems` are for paging. `numItems <= 0` means no limit. Be noted that some databases do not support `startOffset` nor paging at all.
 
@@ -33,7 +33,7 @@ A generic DAO interface is defined as `type IGenericDao interface`. This interfa
 
 **Filter**
 
-- `IGenericDao.GdaoCreateFilter(string, IGenericBo) interface{}`: create a filter object to match exactly one specific BO.
+- `IGenericDao.GdaoCreateFilter(string, IGenericBo) interface{}`: create a filter object to match _exactly one_ specific BO.
     - The filter object created by this function an be used as parameter for function `GdaoFetchOne`. 
     - The 1st parameter is the database store id.
 
@@ -42,6 +42,7 @@ A generic DAO interface is defined as `type IGenericDao interface`. This interfa
 `godal` offers several implementations that can be used as starting point to implement data access layer.
 
 - [AbstractGenericDao](AbstractGenericDao): abstract implementation of [IGenericDao](IGenericDao).
+- [GenericDaoCosmosdb](GenericDaoCosmosdb): [Azure Cosmos DB](https://docs.microsoft.com/en-us/azure/cosmos-db/) implementation of [IGenericDao](IGenericDao).
 - [GenericDaoDynamodb](GenericDaoDynamodb): [AWS DynamoDB](https://aws.amazon.com/dynamodb/) implementation of [IGenericDao](IGenericDao).
 - [GenericDaoMongo](GenericDaoMongo): [MongoDB](https://www.mongodb.com/) implementation of [IGenericDao](IGenericDao).
 - [GenericDaoSql](GenericDaoSql): [database/sql](https://golang.org/pkg/database/sql/) implementation of [IGenericDao](IGenericDao).

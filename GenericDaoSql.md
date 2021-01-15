@@ -1,8 +1,8 @@
-`GenericDaoSql` can be used as starting point to implement SQL-based DAOs. Use the following guideline to implement [database/sql](https://golang.org/pkg/database/sql/)-based data access layer.
+Applications use `GenericDaoSql` starting point to implement SQL-based DAOs. Use the following guideline to implement [database/sql](https://golang.org/pkg/database/sql/)-based data access layer.
 
 **Scenario: No custom BO**
 
-_In this scenario application does not create any custom BO. Insteads, it uses [`IGenericBo`](IGenericBo) as generic BO:_
+_In this scenario application does not create any custom BO. Instead, it uses [`IGenericBo`](IGenericBo) as generic BO:_
 
 - [Construct a `prom.SqlConnect` instance](#construct-a-promsqlconnect-instance)
 - [Construct `IRowMapper` instance(s)](#construct-irowmapper-instances)
@@ -40,11 +40,12 @@ func createPgsqlConnect(url, timezone string) *prom.SqlConnect {
     if err != nil {
         panic(err)
     }
-    if timezone != "" {
-        loc, err := time.LoadLocation(timezone)
-        if loc != nil && err == nil {
-            sqlConnect.SetLocation(loc)
-        }
+    if timezone == "" {
+        timezone = "UTC"
+    }
+    loc, err := time.LoadLocation(timezone)
+    if loc != nil && err == nil {
+        sqlConnect.SetLocation(loc)
     }
     sqlConnect.SetDbFlavor(prom.FlavorPgSql)
     return sqlConnect
@@ -62,7 +63,7 @@ The `prom.SqlConnect` instance can be shared by multiple DAOs.
 
 ## Construct `IRowMapper` instance(s)
 
-`IRowMapper` is used by DAO to transform a database row to `IGenericBo` and vice versa. `godal` provides an out-of-the-box `GenericRowMapperSql` implementation that can be used.
+`IRowMapper` is used by DAO to transform a database row to `IGenericBo` and vice versa. `godal` provides a ready-to-use `GenericRowMapperSql` implementation that can be used.
 
 Example:
 
@@ -80,7 +81,7 @@ CREATE TABLE test_user (
 
 ```go
 import (
-    "github.com/btnguyen2k/godal/mongo"
+    "github.com/btnguyen2k/godal/sql"
 )
 
 const (
@@ -140,8 +141,8 @@ rowMapper := &sql.GenericRowMapperSql{
 
 ## Define DAO struct (no custom BO)
 
->- In this scenario application does not create any custom BO. Insteads, it uses [`IGenericBo`](IGenericBo) as generic BO.
->- The DAO struct extends `GenericDaoSql` and implements function `GdaoCreateFilter`.
+>- In this scenario application does not create any custom BO. Instead, it uses [`IGenericBo`](IGenericBo) as generic BO.
+>- The DAO struct extends `IGenericDaoSql` and implements function `GdaoCreateFilter`.
 
 Example:
 
@@ -160,7 +161,7 @@ const (
 )
 
 type MyGenericDaoSql struct {
-    *sql.GenericDaoSql
+    sql.IGenericDaoSql
 }
 
 // GdaoCreateFilter implements godal.IGenericDao.GdaoCreateFilter
@@ -181,9 +182,9 @@ func (dao *MyGenericDaoSql) GdaoCreateFilter(tableName string, bo godal.IGeneric
 // convenient function to create MyGenericDaoSql instance
 func createMyGenericDaoSql(sqlc *prom.SqlConnect, rowMapper godal.IRowMapper) godal.IGenericDao {
     dao := &MyGenericDaoSql{}
-    dao.GenericDaoSql = sql.NewGenericDaoSql(sqlc, godal.NewAbstractGenericDao(dao))
+    dao.IGenericDaoSql = sql.NewGenericDaoSql(sqlc, godal.NewAbstractGenericDao(dao))
     dao.SetRowMapper(rowMapper)
-    dao.SetSqlFlavor(sqlc.GetDbFlavor())
+    dao.SetSqlFlavor(sqlc.GetDbFlavor()) // DAO's database flavor must sync with SqlConnect
     return dao
 }
 
@@ -232,7 +233,7 @@ Example:
 ```go
 // UserBo is a custom BO that encapsulates an application user object
 type UserBo struct {
-    Id       string `json:"_id"`
+    Id       string `json:"id"`
     Username string `json:"username"`
     Name     string `json:"name"`
     Version  int    `json:"version"`
@@ -256,24 +257,25 @@ Example:
 import (
     "github.com/btnguyen2k/consu/reddo"
     "github.com/btnguyen2k/godal"
-    "github.com/btnguyen2k/godal/mongo"
+    "github.com/btnguyen2k/godal/sql"
     "github.com/btnguyen2k/prom"
 )
 
 const (
     collectionUser    = "test_user"
-    fieldUserId       = "_id"
+    fieldUserId       = "id"
     fieldUserUsername = "username"
     fieldUserName     = "name"
     fieldUserVersion  = "version"
     fieldUserActived  = "actived"
 )
 
-// convenient function to create UserDaoMongo instance
-func createUserDaoMongo(mgc *prom.MongoConnect, collectionName string, rowMapper godal.IRowMapper) IUserDao {
-    dao := &UserDaoMongo{collectionName: collectionName}
-    dao.GenericDaoMongo = mongo.NewGenericDaoMongo(mgc, godal.NewAbstractGenericDao(dao))
+// convenient function to create UserDaoSql instance
+func createUserDaoSql(sqlc *prom.SqlConnect, tableName string, rowMapper godal.IRowMapper) IUserDao {
+    dao := &UserDaoSql{tableName: tableName}
+    dao.IGenericDaoSql = sql.NewGenericDaoSql(sqlc, godal.NewAbstractGenericDao(dao))
     dao.SetRowMapper(rowMapper)
+    dao.SetSqlFlavor(sqlc.GetDbFlavor()) // DAO's database flavor must sync with SqlConnect
     return dao
 }
 
@@ -286,22 +288,22 @@ type IUserDao interface {
     Delete(bo *UserBo) (bool, error)
 }
 
-// UserDaoMongo is MongoDB implementation of IUserDao
-type UserDaoMongo struct {
-	*mongo.GenericDaoMongo
-	collectionName string
+// UserDaoSql is SQL-implementation of IUserDao
+type UserDaoSql struct {
+	sql.IGenericDaoSql
+	tableName string
 }
 
 // GdaoCreateFilter implements godal.IGenericDao.GdaoCreateFilter
-func (dao *UserDaoMongo) GdaoCreateFilter(_ string, bo godal.IGenericBo) interface{} {
+func (dao *UserDaoSql) GdaoCreateFilter(_ string, bo godal.IGenericBo) interface{} {
     return map[string]interface{}{
-        fieldUserId: bo.GboGetAttrUnsafe(fieldUserId, reddo.TypeString),
+        colUserId: bo.GboGetAttrUnsafe(fieldUserId, reddo.TypeString),
     }
 }
 
 // toGbo converts a UserBo to godal.IGenericBo
 // (*) it is recommended that DAO provides method to convert BO to IGenericBo
-func (dao *UserDaoMongo) toGbo(bo *UserBo) godal.IGenericBo {
+func (dao *UserDaoSql) toGbo(bo *UserBo) godal.IGenericBo {
     if bo == nil {
         return nil
     }
@@ -322,13 +324,13 @@ func (dao *UserDaoMongo) toGbo(bo *UserBo) godal.IGenericBo {
 
 // toBo converts a godal.IGenericBo to UserBo
 // (*) it is recommended that DAO provides method to convert IGenericBo to BO
-func (dao *UserDaoMongo) toBo(gbo godal.IGenericBo) *UserBo {
+func (dao *UserDaoSql) toBo(gbo godal.IGenericBo) *UserBo {
     if gbo == nil {
         return nil
     }
     bo := UserBo{}
 
-    bo.Id = gbo.GboGetAttrUnsafe(fieldUserId, reddo.TypeString).(string)             // assume field "_id" is not nil
+    bo.Id = gbo.GboGetAttrUnsafe(fieldUserId, reddo.TypeString).(string)             // assume field "id" is not nil
     bo.Username = gbo.GboGetAttrUnsafe(fieldUserUsername, reddo.TypeString).(string) // assume field "username" is not nil
     bo.Name = gbo.GboGetAttrUnsafe(fieldUserName, reddo.TypeString).(string)         // assume field "name" is not nil
     bo.Version = int(gbo.GboGetAttrUnsafe(fieldUserVersion, reddo.TypeInt).(int64))  // assume field "version" is not nil
@@ -343,13 +345,13 @@ func (dao *UserDaoMongo) toBo(gbo godal.IGenericBo) *UserBo {
 }
 
 // Create implements IUserDao.Create
-func (dao *UserDaoMongo) Create(bo *UserBo) (bool, error) {
+func (dao *UserDaoCosmosdb) Create(bo *UserBo) (bool, error) {
     numRows, err := dao.GdaoCreate(dao.collectionName, dao.toGbo(bo))
     return numRows > 0, err
 }
 
 // Get implements IUserDao.Get
-func (dao *UserDaoMongo) Get(id string) (*UserBo, error) {
+func (dao *UserDaoCosmosdb) Get(id string) (*UserBo, error) {
     filterGbo := godal.NewGenericBo()
     filterGbo.GboSetAttr(fieldUserId, id)
     gbo, err := dao.GdaoFetchOne(dao.collectionName, dao.GdaoCreateFilter(dao.collectionName, filterGbo))
@@ -357,25 +359,25 @@ func (dao *UserDaoMongo) Get(id string) (*UserBo, error) {
 }
 
 // Update implements IUserDao.Update
-func (dao *UserDaoMongo) Update(bo *UserBo) (bool, error) {
+func (dao *UserDaoCosmosdb) Update(bo *UserBo) (bool, error) {
     numRows, err := dao.GdaoUpdate(dao.collectionName, dao.toGbo(bo))
     return numRows > 0, err
 }
 
 // Save implements IUserDao.Save
-func (dao *UserDaoMongo) Save(bo *UserBo) (bool, error) {
+func (dao *UserDaoCosmosdb) Save(bo *UserBo) (bool, error) {
     numRows, err := dao.GdaoSave(dao.collectionName, dao.toGbo(bo))
     return numRows > 0, err
 }
 
 // Delete implements IUserDao.Delete
-func (dao *UserDaoMongo) Delete(bo *UserBo) (bool, error) {
+func (dao *UserDaoCosmosdb) Delete(bo *UserBo) (bool, error) {
     numRows, err := dao.GdaoDelete(dao.collectionName, dao.toGbo(bo))
     return numRows > 0, err
 }
 
-// create new UserDaoMongo
-daoUser := createUserDaoMongo(mgc, collectionUser, rowMapper)
+// create new UserDaoSql
+daoUser := createUserSql(sqlc, tableUser, rowMapper)
 
 // Create
 bo := &UserBo{
@@ -413,3 +415,4 @@ fmt.Printf("Deleted user [%v]: %e\n", bo, err)
 
 - [IGenericDao](IGenericDao)
 - [IRowMapper](IRowMapper)
+- [GenericDaoCosmosdb](GenericDaoCosmosdb)

@@ -1,4 +1,4 @@
-Instead of implementing [`IGenericBo`](IGenericBo), application is encouraged to use an out-of-the-box implementation: `GenericBo` struct.
+Instead of implementing [`IGenericBo`](IGenericBo), applications are encouraged to use the ready-to-use implementation: `GenericBo` struct.
 
 - [Create a new BO instance](#create-a-new-bo-instance)
 - [Set BO's data](#set-bos-data)
@@ -96,6 +96,8 @@ bo.GboSetAttr("a.b[0].c", "a value")
 bo.GboSetAttr("options.work_hours[]", "a value")
 // options.work_hours is appended with "a value", becomes [9, 10, 11, 12, 13, 14, 15, 16, "a value"]
 ```
+
+> `GenericBo` uses `consu/semita` package internally and the "path" follows `consu/semita` syntax. Learn more on [`consu/semita` web site](https://github.com/btnguyen2k/consu/tree/master/semita).
 
 [Back to top](#top)
 
@@ -228,6 +230,8 @@ bo.GboTransferViaJson(&mystr)
 fmt.Printf("Value: %#v\n", dest)
 // Value: main.MyStruct{Opts:map[string]interface {}{"work_hours":[]interface {}{9, 10, 11, 12, 13, 14, 15, 16}}}
 ```
+
+> `GenericBo` uses `consu/semita` package internally and the "path" follows `consu/semita` syntax. Learn more on [`consu/semita` web site](https://github.com/btnguyen2k/consu/tree/master/semita).
 
 [Back to top](#top)
 

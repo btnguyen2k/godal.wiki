@@ -2,7 +2,7 @@ Use the following guideline to implement data access layer for [AWS DynamoDB](ht
 
 **Scenario: No custom BO**
 
-_In this scenario application does not create any custom BO. Insteads, it uses [`IGenericBo`](IGenericBo) as generic BO:_
+_In this scenario application does not create any custom BO. Instead, it uses [`IGenericBo`](IGenericBo) as generic BO:_
 
 - [Construct a `prom.AwsDynamodbConnect` instance](#construct-a-promawsdynamodbconnect-instance)
 - [Construct `IRowMapper` instance(s)](#construct-irowmapper-instances)
@@ -59,7 +59,7 @@ The `prom.AwsDynamodbConnect` instance can be shared by multiple DAOs.
 
 >- `IRowMapper.ColumnsList(tableName string) []string` must return a list containing all primary keys of the specific DynamoDB table.
 >- A shared `IRowMapper` instance can be used as long as `IRowMapper.ColumnsList` returns primary keys for the table name supplied via parameter.
->- `godal` provides an out-of-the-box `GenericRowMapperDynamodb` implementation that can be used.
+>- `godal` provides an ready-to-use `GenericRowMapperDynamodb` implementation that can be used.
 
 Example:
 
@@ -83,7 +83,7 @@ rowMapper := &dynamodb.GenericRowMapperDynamodb{
 
 ## Define DAO struct (no custom BO)
 
->- In this scenario application does not create any custom BO. Insteads, it uses [`IGenericBo`](IGenericBo) as generic BO.
+>- In this scenario application does not create any custom BO. Instead, it uses [`IGenericBo`](IGenericBo) as generic BO.
 >- The DAO struct extends `GenericDaoDynamodb` and implements function `GdaoCreateFilter`.
 
 Example:
